@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Added
+- Zenodo DOI `10.5281/zenodo.24876463` (all versions) in `CITATION.cff` and as a badge in the README. Version 0.9.0 has the DOI `10.5281/zenodo.24876464`.
+
 ## 0.9.0 (2026-12-05)
 
 First public release. It passes 368 automated tests and a 62-check benchmark on synthetic PDFs with Python 3.11 and 3.13 on macOS. It was tried on 8 published documents (research papers and two slide decks, 90 pages) and a 46-page tagged author manuscript, with a real local model in LM Studio, and with two local embedding models. It has not been tested on Windows or Linux yet.

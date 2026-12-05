@@ -5,6 +5,14 @@ type: software
 version: "0.9.0"
 date-released: "2026-12-05"
 license: "AGPL-3.0-only"
+doi: "10.5281/zenodo.24876463"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24876463"
+    description: "Concept DOI: all versions, resolves to the latest version."
+  - type: doi
+    value: "10.5281/zenodo.24876464"
+    description: "Versioned DOI for version 0.9.0."
 authors:
   - family-names: "Won"
     given-names: "Sunnam"

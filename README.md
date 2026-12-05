@@ -1,5 +1,7 @@
 # PDF to Markdown
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24876463.svg)](https://doi.org/10.5281/zenodo.24876463)
+
 A local command-line converter that turns PDF files into clean Markdown notes, and into data that search, RAG and graph tools can link. Each PDF becomes one note with a YAML front-matter header and one section per page, plus a JSON record and a chunk file. A catalog links all the converted documents of a folder to each other.
 
 For every page the converter first decides what the page holds: text, tables, images, diagrams, slides, a poster, a scan, or outlined or broken text. It then uses an extraction method that suits it. Tables also go to CSV, figures to image files and flowcharts to Mermaid code, and every table and figure can be traced to its place in the PDF and to the pages that cite it. Each page is checked against the PDF's own text so that lost text is flagged. A page that cannot be converted says why.
@@ -1026,6 +1028,6 @@ The converter is built on PyMuPDF, which is available under the AGPL-3.0 or a co
 
 ## Citation, Security & Contributing
 
-- **Citation:** use GitHub's **Cite this repository** button (based on [`CITATION.cff`](CITATION.cff)).
+- **Citation:** use GitHub's **Cite this repository** button (based on [`CITATION.cff`](CITATION.cff)). Archived on Zenodo: DOI [10.5281/zenodo.24876463](https://doi.org/10.5281/zenodo.24876463) (all versions; it resolves to the latest).
 - **Security & privacy reporting:** see [`SECURITY.md`](SECURITY.md).
 - **Issues & contributions:** bug reports and pull requests are welcome through GitHub Issues. Test reports from Windows and Linux are especially useful for `0.9.0`. Please never attach confidential PDFs; reproduce the problem with a synthetic PDF instead. Run `python -m unittest discover -s tests` and `python examples/benchmark.py` before opening a pull request.
