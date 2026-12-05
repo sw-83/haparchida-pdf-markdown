@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use PDF to Markdown in your workflow or research tooling, please cite it using the metadata below."
+title: "haparchida-pdf-markdown"
+type: software
+version: "0.9.0"
+date-released: "2026-12-05"
+license: "AGPL-3.0-only"
+authors:
+  - family-names: "Won"
+    given-names: "Sunnam"
+    orcid: "https://orcid.org/0009-0003-9021-196X"
+    alias: "sw-83"
+abstract: "A local command-line converter that types each PDF page (text, tables, raster images, diagrams, slides, posters, scans, searchable scans, outlined or garbled text) and turns PDFs into Markdown notes with YAML front matter, plus data that search, RAG and graph tools can link: a JSON record and search-ready chunks per document, with metadata from the PDF, sidecar files (CSL-JSON, BibTeX, RIS, CSV) or an optional DOI lookup, identifiers, references, and every table and figure traced to its page, position and citing pages; and a folder catalog of links between documents (citations, versions, duplicates, shared identifiers, optional similar content from local embeddings). Tables also go to CSV and flowcharts to Mermaid; hidden text is listed apart; each page is checked against the PDF text layer; pages that are not converted say why. Optional loopback-only local LLM correction with an output check, and an optional MCP server. Complex vector drawings are out of scope."
+keywords:
+  - pdf
+  - markdown
+  - ocr
+  - obsidian
+  - tables
+  - annotations
+  - mcp
+  - document-conversion
+  - metadata
+  - rag
+  - knowledge-graph
+  - linked-data
+repository-code: "https://github.com/sw-83/haparchida-pdf-markdown"

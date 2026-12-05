@@ -1,0 +1,19 @@
+# Text files are stored with LF line endings.
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.cff text eol=lf
+*.svg text eol=lf
+LICENSE text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.env.example text eol=lf
+
+# CSV files keep their bytes: UTF-8 BOM and CRLF line ends, as spreadsheet programs expect.
+*.csv -text
+
+# Images are binary.
+*.png binary
+*.jpg binary
+*.jpeg binary

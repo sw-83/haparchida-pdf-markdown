@@ -1,0 +1,8 @@
+# Runtime dependencies. Versions tested: see README.md ("Requirements").
+PyMuPDF>=1.27        # AGPL-3.0 or Artifex commercial license
+pdfplumber>=0.11     # MIT
+Pillow>=12           # MIT-CMU
+pytesseract>=0.3.13  # Apache-2.0; OCR also needs the Tesseract program (see README.md)
+
+# Optional, only for `--engine alt` OCR (large download, installs PyTorch):
+# easyocr>=1.7
