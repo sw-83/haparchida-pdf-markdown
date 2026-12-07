@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use PDF to Markdown in your workflow or research tooling, please cite it using the metadata below."
-title: "haparchida-pdf-markdown"
+title: "haparchida-pdf-markdown: Local Page-Typed PDF-to-Markdown Converter for Obsidian, RAG, and Knowledge Graphs"
 type: software
 version: "0.9.0"
 date-released: "2026-12-05"
