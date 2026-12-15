@@ -480,7 +480,16 @@ def convert_pdf(
             if sent:
                 log_event(f"  LLM correction on page(s) {_pages_text(sent)} of '{target.rel}'")
             if options.describe_images:
-                describe_figures(llm, results)
+                asked = sum(1 for r in results for f in r.figures if f.kind in ("image", "diagram") and f.png)
+                described = describe_figures(llm, results)
+                if asked:
+                    rejected = sum(1 for r in results for f in r.figures
+                                   if (f.description or "").startswith("> [!WARNING]"))
+                    note = ""
+                    if not described and not rejected:
+                        note = " (no answer from the model; --describe-images needs a model that reads images)"
+                    log_event(f"  Figure descriptions: {described} of {asked} figure(s) in '{target.rel}'"
+                              f"{f', {rejected} not used' if rejected else ''}{note}")
             check_coverage(results)  # again, on the corrected text
     finally:
         doc.close()

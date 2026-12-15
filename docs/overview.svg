@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1140" width="1600" height="1140" role="img" aria-labelledby="ttl dsc">
+<title id="ttl">haparchida-pdf-markdown at a glance</title>
+<desc id="dsc">Each page of a PDF is classified, then extracted from the text layer, by OCR, or replaced by a notice that says why it is not converted. Tables go to CSV, figures to images and flowcharts to Mermaid. Every page is checked against the PDF text layer. An optional local LLM corrects pages, and its answer is checked. IDs, citation links, metadata and identifiers are added, and the note, JSON record and chunks are written. A folder catalog links the documents. Vector-drawing pages are left to haparchida-vectorpdf-json. Dashed shapes are optional.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker>
+<style>
+text{font-family:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;fill:#1f2937}
+.title{font-size:28px;font-weight:700}
+.sub{font-size:15px;fill:#4b5563}
+.h{font-size:13px;font-weight:700;fill:#6b7280;letter-spacing:.08em}
+.t{font-size:14.5px;font-weight:700}
+.tb{font-size:16px;font-weight:700}
+.s{font-size:13px;fill:#4b5563}
+.s2{font-size:12px;fill:#4b5563}
+.x{font-size:12px;fill:#6b7280}
+.flag{font-size:11.5px;fill:#6b7280}
+.badge{font-size:13px;font-weight:700;fill:#fff}
+.file{fill:#fff;stroke:#868e96;stroke-width:1.8}
+.req{fill:#edf2ff;stroke:#3b5bdb;stroke-width:1.8}
+.opt{fill:#fff;stroke:#3b5bdb;stroke-width:1.8;stroke-dasharray:7 5}
+.exp{fill:#fff4e6;stroke:#e8590c;stroke-width:2}
+.plan{fill:#f8f9fa;stroke:#868e96;stroke-width:1.8;stroke-dasharray:2 4}
+.rule{fill:#f8f9fa;stroke:#868e96;stroke-width:1.8}
+.reg{fill:#f3f0ff;stroke:#7048e8;stroke-width:1.8}
+.regt{font-size:14px;font-weight:700;fill:#5f3dc4}
+.out{fill:#ebfbee;stroke:#2b8a3e;stroke-width:1.8}
+.outopt{fill:#ebfbee;stroke:#2b8a3e;stroke-width:1.8;stroke-dasharray:7 5}
+.ar{stroke:#495057;stroke-width:2;fill:none}
+.aropt{stroke:#495057;stroke-width:1.8;stroke-dasharray:6 4;fill:none}
+</style></defs>
+<rect width="1600" height="1140" fill="#ffffff"/>
+<text x="40" y="46" class="title">haparchida-pdf-markdown at a glance</text>
+<text x="40" y="74" class="sub">Turns PDF reports, standards and specifications into Markdown notes, JSON records and chunks, with every page checked and every item traceable.</text>
+<rect x="1403.0" y="30" width="24" height="15" rx="3" class="opt"/>
+<text x="1435.0" y="43" class="x">optional (flag)</text>
+<rect x="1272.4" y="30" width="24" height="15" rx="3" class="req"/>
+<text x="1304.4" y="43" class="x">always runs</text>
+<text x="40" y="118" class="h">INPUT</text>
+<text x="330" y="118" class="h">PIPELINE</text>
+<text x="330" y="134" class="x">runs in this order</text>
+<text x="930" y="118" class="h">OUTPUT</text>
+<text x="930" y="134" class="x">written to -o &lt;folder&gt;</text>
+<rect x="40" y="156" width="250" height="112" rx="10" class="file"/>
+<text x="54" y="183" class="t">Your PDFs</text>
+<text x="54" y="204" class="s">reports, papers, standards,</text>
+<text x="54" y="224" class="s">specifications, room schedules</text>
+<text x="54" y="244" class="s">a file or a folder (recursive)</text>
+<rect x="40" y="288" width="250" height="112" rx="10" class="opt"/>
+<text x="54" y="315" class="t">Sidecar metadata</text>
+<text x="276" y="315" class="x" text-anchor="end">optional</text>
+<text x="54" y="336" class="s">CSL-JSON, BibTeX, RIS or CSV</text>
+<text x="54" y="356" class="s">matched by hash, name or DOI</text>
+<text x="54" y="376" class="s">(--metadata FILE)</text>
+<path d="M290,344 H308 V607 H328" class="aropt" marker-end="url(#ah)"/>
+<rect x="330" y="156" width="520" height="62" rx="10" class="req"/>
+<circle cx="354" cy="187" r="13" fill="#3b5bdb"/>
+<text x="354" y="192" class="badge" text-anchor="middle">1</text>
+<text x="378" y="182" class="t">Classify each page</text>
+<text x="378" y="203" class="s2">13 page types: text, table, slide, scan, outlined text, vector drawing, ...</text>
+<path d="M590,218 V239" class="ar" marker-end="url(#ah)"/>
+<rect x="330" y="240" width="520" height="62" rx="10" class="req"/>
+<circle cx="354" cy="271" r="13" fill="#3b5bdb"/>
+<text x="354" y="276" class="badge" text-anchor="middle">2</text>
+<text x="378" y="266" class="t">Extract</text>
+<text x="378" y="287" class="s2">text layer, OCR (Tesseract), or a notice that says why a page is not converted</text>
+<text x="836" y="266" class="flag" text-anchor="end">--image-text auto|ocr|off</text>
+<path d="M590,302 V323" class="ar" marker-end="url(#ah)"/>
+<rect x="330" y="324" width="520" height="62" rx="10" class="req"/>
+<circle cx="354" cy="355" r="13" fill="#3b5bdb"/>
+<text x="354" y="360" class="badge" text-anchor="middle">3</text>
+<text x="378" y="350" class="t">Tables, figures, flowcharts</text>
+<text x="378" y="371" class="s2">tables to CSV across page breaks; figures to images; flowcharts to Mermaid</text>
+<path d="M590,386 V407" class="ar" marker-end="url(#ah)"/>
+<rect x="930" y="324" width="630" height="58" rx="10" class="out"/>
+<text x="944" y="348" class="t">tables/ and assets/</text>
+<text x="944" y="368" class="s2">one CSV per table; images deduplicated by SHA-256</text>
+<path d="M850,355 H928" class="ar" marker-end="url(#ah)"/>
+<rect x="330" y="408" width="520" height="62" rx="10" class="req"/>
+<circle cx="354" cy="439" r="13" fill="#3b5bdb"/>
+<text x="354" y="444" class="badge" text-anchor="middle">4</text>
+<text x="378" y="434" class="t">Check each page</text>
+<text x="378" y="455" class="s2">every page is compared with the PDF text layer and the letters it draws</text>
+<path d="M590,470 V491" class="ar" marker-end="url(#ah)"/>
+<rect x="330" y="492" width="520" height="62" rx="10" class="opt"/>
+<circle cx="354" cy="523" r="13" fill="#748ffc"/>
+<text x="354" y="528" class="badge" text-anchor="middle">5</text>
+<text x="378" y="518" class="t">Correct with a local LLM</text>
+<text x="378" y="539" class="s2">loopback servers only; the answer is checked against the plain extraction</text>
+<text x="836" y="518" class="flag" text-anchor="end">--llm lmstudio|ollama|openai</text>
+<path d="M590,554 V575" class="ar" marker-end="url(#ah)"/>
+<rect x="330" y="576" width="520" height="62" rx="10" class="req"/>
+<circle cx="354" cy="607" r="13" fill="#3b5bdb"/>
+<text x="354" y="612" class="badge" text-anchor="middle">6</text>
+<text x="378" y="602" class="t">Link and write</text>
+<text x="378" y="623" class="s2">IDs, citation links, metadata, DOI/ISBN/standard numbers, reference lists</text>
+<text x="836" y="602" class="flag" text-anchor="end">--metadata  --lookup</text>
+<path d="M590,638 V659" class="ar" marker-end="url(#ah)"/>
+<rect x="930" y="576" width="630" height="76" rx="10" class="out"/>
+<text x="944" y="600" class="t">&lt;doc_slug&gt;/</text>
+<text x="944" y="620" class="s2">&lt;doc_slug&gt;.md (YAML front matter, one section per page), &lt;doc_slug&gt;.json record</text>
+<text x="944" y="638" class="s2">&lt;doc_slug&gt;.chunks.jsonl; &lt;doc_slug&gt;_annotations.md if the PDF has annotations</text>
+<path d="M850,607 H928" class="ar" marker-end="url(#ah)"/>
+<rect x="330" y="660" width="520" height="62" rx="10" class="req"/>
+<circle cx="354" cy="691" r="13" fill="#3b5bdb"/>
+<text x="354" y="696" class="badge" text-anchor="middle">7</text>
+<text x="378" y="686" class="t">Link the folder</text>
+<text x="378" y="707" class="s2">catalog of all documents; duplicates, citations, versions, shared identifiers</text>
+<text x="836" y="686" class="flag" text-anchor="end">--library notes|files|off</text>
+<rect x="930" y="660" width="630" height="76" rx="10" class="out"/>
+<text x="944" y="684" class="t">_library/</text>
+<text x="944" y="704" class="s2">catalog.jsonl, nodes.csv, edges.csv; "Linked documents" in each note</text>
+<text x="944" y="722" class="s2">optional related links from local embeddings (--related)</text>
+<path d="M850,691 H928" class="ar" marker-end="url(#ah)"/>
+<path d="M290,187 H328" class="ar" marker-end="url(#ah)"/>
+<rect x="40" y="800" width="490" height="176" rx="12" class="req"/>
+<text x="58" y="830" class="tb">Checked, not guessed</text>
+<text x="58" y="862" class="s">• each page type gets its own extraction method</text>
+<text x="58" y="886" class="s">• every page is checked against the PDF text layer</text>
+<text x="58" y="910" class="s">• pages that are not converted say why (drawings, handwriting)</text>
+<text x="58" y="934" class="s">• tables and figures traced to page, position and citing pages</text>
+<rect x="555" y="800" width="490" height="176" rx="12" class="rule"/>
+<text x="573" y="830" class="tb">Privacy and network</text>
+<text x="573" y="862" class="s">• deterministic and offline by default</text>
+<text x="573" y="886" class="s">• --llm and --related use loopback servers only</text>
+<text x="573" y="910" class="s">• --lookup sends only DOIs, to Crossref or OpenAlex</text>
+<text x="573" y="934" class="s">• no absolute paths in the outputs</text>
+<text x="573" y="958" class="s">• an incremental cache skips unchanged PDFs</text>
+<rect x="1070" y="800" width="490" height="176" rx="12" class="req"/>
+<text x="1088" y="830" class="tb">In the haparchida series</text>
+<text x="1544" y="830" class="x" text-anchor="end">hub adapter</text>
+<text x="1088" y="862" class="s">• vector-drawing pages are left to vectorpdf-json (inspect)</text>
+<text x="1088" y="886" class="s">• records read by haparchida-aec-orchestrator through</text>
+<text x="1102" y="910" class="s">its hub adapter (zero copied AGPL code)</text>
+<text x="1088" y="934" class="s">• cde-json links catalog rows to register containers</text>
+<text x="1102" y="958" class="s">(--link-workspace, experimental)</text>
+<rect x="40" y="994" width="1520" height="86" rx="12" class="reg"/>
+<text x="58" y="1020" class="regt">Standards and national practice it supports (no conformance claim; see docs/standards-and-testing.md)</text>
+<text x="1542" y="1020" class="x" text-anchor="end">ISO 32000 + Research &amp; AEC Docs</text>
+<text x="58" y="1042" class="s2">EU / ISO: ISO 32000 PDF 1.7/2.0 (13 page types + text-layer check) · ISO 19650-2 project documents · ISO 26324 DOI / ISBN / ISSN</text>
+<text x="58" y="1062" class="s2">National: DE / DACH (DIN, VDI, SIA, ÖNORM standard references, Baubeschreibungen, Raumbücher, permit reports) · Pan-EU (EN / Eurocodes, EPBD / CPR technical docs)</text>
+<text x="40" y="1114" class="x">All options: python3 -m pdf_markdown convert --help. Subcommands: convert, link, inspect, audit, mcp. Licensed AGPL-3.0-only.</text>
+</svg>

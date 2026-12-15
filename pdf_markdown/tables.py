@@ -278,20 +278,26 @@ def find_pymupdf_tables(page: pymupdf.Page) -> Any:
       - its "table without text" check gets a text page read the same way (PyMuPDF 1.27
         reads a fresh default text page there, because its module text page is never set);
       - the layout step is skipped where `find_tables` has one (PyMuPDF 2.x with
-        pymupdf_layout): it reads the page blind and would stop with "no tables"."""
+        pymupdf_layout): it reads the page blind and would stop with "no tables".
+
+    The layout step is skipped on every page, not only there: PyMuPDF 2.x installs
+    pymupdf_layout itself, and its layout model can crash the whole process (a segmentation
+    fault, which no `except` catches) on some pages, for example a one-page Acrobat Web
+    Capture data sheet. Without it `find_tables` uses the same geometric table finder as
+    PyMuPDF 1.27, so the result no longer depends on the PyMuPDF version."""
     ignore = getattr(pymupdf, "TEXT_IGNORE_ACTUALTEXT", 0)
     try:
         import pymupdf.table as table_module
     except Exception:
         table_module = None
-    if not ignore or table_module is None or not hasattr(table_module, "FLAGS") or not actualtext_ignored(page):
-        return page.find_tables()
     kwargs: Dict[str, Any] = {}
     try:
-        if "use_layout" in inspect.signature(table_module.find_tables).parameters:
+        if table_module is not None and "use_layout" in inspect.signature(table_module.find_tables).parameters:
             kwargs["use_layout"] = False
     except (TypeError, ValueError, AttributeError):
         pass
+    if not ignore or table_module is None or not hasattr(table_module, "FLAGS") or not actualtext_ignored(page):
+        return page.find_tables(**kwargs)
     saved_flags = table_module.FLAGS
     has_textpage = hasattr(table_module, "TEXTPAGE")
     saved_textpage = getattr(table_module, "TEXTPAGE", None)

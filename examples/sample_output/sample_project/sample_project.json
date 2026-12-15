@@ -10,7 +10,7 @@
     "pages": 3,
     "created": "2026-01-15"
   },
-  "converter": "pdf_markdown 0.9.0",
+  "converter": "pdf_markdown 0.9.1",
   "updated": "2026-12-05",
   "note": "sample_project.md",
   "annotations_note": "sample_project_annotations.md",

@@ -17,6 +17,7 @@ from pdf_markdown.tables import (
     extract_tables,
     fill_spanned_cells,
     find_aligned_tables,
+    find_pymupdf_tables,
     is_repeated_header,
     join_continued_tables,
     join_side_by_side_tables,
@@ -24,6 +25,34 @@ from pdf_markdown.tables import (
     table_markdown,
     write_csv,
 )
+
+
+class LayoutModelTests(unittest.TestCase):
+    def test_table_search_skips_the_layout_model(self):
+        """PyMuPDF 2.x brings pymupdf_layout, whose model crashed the process on a real data sheet."""
+        import inspect
+
+        import pymupdf.table as table_module
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = fixtures.make_text_table_pdf(Path(tmp) / "table.pdf")
+            doc = pymupdf.open(path)
+            page = doc[0]
+            seen = {}
+            original = page.find_tables
+
+            def spy(**kwargs):
+                seen.update(kwargs)
+                return original(**kwargs)
+
+            page.find_tables = spy
+            tabs = find_pymupdf_tables(page)
+            doc.close()
+        if "use_layout" in inspect.signature(table_module.find_tables).parameters:
+            self.assertIs(seen.get("use_layout"), False)
+        else:
+            self.assertNotIn("use_layout", seen)
+        self.assertGreaterEqual(len(tabs.tables), 1)
 
 
 class FillTests(unittest.TestCase):

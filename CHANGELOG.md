@@ -4,8 +4,24 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.9.1 (2026-12-15)
+
+Fixes for table search and figure descriptions, and new documentation. Outputs keep the same format.
+
 ### Added
 - Zenodo DOI `10.5281/zenodo.24876463` (all versions) in `CITATION.cff` and as a badge in the README. Version 0.9.0 has the DOI `10.5281/zenodo.24876464`.
+- `docs/how-it-works.md` with a flowchart of the page pipeline (classify, extract by text layer or OCR or a notice, tables, check, optional checked LLM correction, link and write, folder layer), which file to open first, and the series map; `docs/overview.svg` and `docs/overview.png`, a one-page overview picture.
+- README: new section "The haparchida series" with one map of the `haparchida-*` repositories (this one highlighted) and a table of what pdf-markdown gives to and takes from each of them, including the orchestrator; the README links the new docs page.
+- `docs/test-results.md`: a recorded test run on the 47 product documents of the open Duplex Apartment dataset (all options and MCP tools), linked from `docs/reference.md` and the README section "Methodology, Provenance & Privacy".
+- `docs/standards-and-testing.md`: supported standards and formats, what was tested and what was not.
+- README: a picture of the series analysis page with links to the folders of each repository.
+
+### Changed
+- README rewritten in the shape shared by all `haparchida-*` repositories: "What it does", "When to use it", and a table "Commands, MCP tools and skills" (task → command → MCP tool → agent-kit skill or agent), then the series map, structure, outputs, quickstart grouped by task, methodology, licence and citation. Longer reference detail moved unchanged to the new `docs/reference.md`.
+
+### Fixed
+- Table search no longer runs PyMuPDF's layout model (`find_tables(use_layout=False)` where PyMuPDF has the option). PyMuPDF 2.x installs `pymupdf_layout` itself, and its model crashed the whole process with a segmentation fault on a one-page manufacturer data sheet, so every later file of a batch was lost. Tables are now found with the same geometric finder as with PyMuPDF 1.27, whatever the PyMuPDF version. With PyMuPDF 2.x, tables may therefore be found slightly differently than with 0.9.0.
+- `--describe-images` reports its result in the log (`Figure descriptions: <n> of <m> figure(s) in '<file>'`). When no figure got a description and none was rejected, the line says that the model gave no answer and that the option needs a model that reads images. Before, a text-only model ended the step without any notice.
 
 ## 0.9.0 (2026-12-05)
 

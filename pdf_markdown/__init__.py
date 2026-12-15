@@ -16,7 +16,7 @@ same machine) can correct pages, and a local embedding server can add `related` 
 Nothing is sent elsewhere, except the DOI with the opt-in `--lookup`.
 """
 
-__version__ = "0.9.0"
+__version__ = "0.9.1"
 
 try:  # PyMuPDF 1.27 prints a hint about an optional add-on to stdout on the first table
     # search; stdout carries the MCP protocol in server mode, so switch the hint off

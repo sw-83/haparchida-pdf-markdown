@@ -65,3 +65,7 @@ The converter does not go online unless you choose `--lookup`. It then sends the
 | OpenAlex API | Optional online service for `--lookup openalex` | Data under CC0-1.0; OpenAlex's terms of use | https://openalex.org |
 
 Check the current terms of the service before large batch runs.
+
+## Test data (not included)
+
+- **Duplex Apartment**: BSI (2020) "Duplex Apartment Test Files," buildingSMART International. URL: `https://github.com/buildingsmart-community/Community-Sample-Test-Files`; License: `CC-BY-4.0`. Its 47 product documents were used unchanged for the recorded test run in `docs/test-results.md`; neither the dataset nor the outputs are part of this repository.

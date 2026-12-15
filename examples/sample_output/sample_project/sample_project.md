@@ -20,7 +20,7 @@ not_converted_pages:
 annotations: 2
 created: "2026-01-15"
 updated: "2026-12-05"
-converter: "pdf_markdown 0.9.0"
+converter: "pdf_markdown 0.9.1"
 metadata_sources:
   - "title: pdf info"
 tags:

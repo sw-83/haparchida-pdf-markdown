@@ -368,6 +368,18 @@ class DescribeImageTests(unittest.TestCase):
         self.assertEqual(fm["llm_rejected_pages"], [1])
 
 
+class DescribeWithoutVisionModelTests(unittest.TestCase):
+    def test_log_says_why_no_figure_was_described(self):
+        text_only = [{"id": "small-text-model", "type": "llm", "state": "loaded"}]
+        with MockServer(native_models=text_only) as srv, tempfile.TemporaryDirectory() as tmp:
+            pdf = fixtures.make_captioned_figure_pdf(Path(tmp) / "in" / "fig.pdf")
+            _s, _fm, body = run(pdf, Path(tmp) / "out", llm_backend="lmstudio", describe_images=True, image_text="off",
+                                llm_url=f"http://127.0.0.1:{srv.port}/v1")
+            log = (Path(tmp) / "out" / "_pdf_markdown.log").read_text(encoding="utf-8")
+        self.assertNotIn("*Description (local model", body)
+        self.assertRegex(log, r"Figure descriptions: 0 of [1-9]\d* figure\(s\) in 'fig.pdf' \(no answer from the model")
+
+
 class LMStudioNativeModelListTests(unittest.TestCase):
     """LM Studio lists every downloaded model in /v1/models; only loaded ones may be used."""
 
