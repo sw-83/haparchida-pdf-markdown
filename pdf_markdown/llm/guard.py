@@ -5,7 +5,8 @@ Local-only endpoint guard
 The converter only talks to an LLM server on this machine (loopback address).
 Any other host is refused before a single byte is sent, so document text never
 leaves the computer through this tool. Requests also bypass HTTP(S)_PROXY
-environment variables, so they cannot be routed through a proxy.
+environment variables, so they cannot be routed through a proxy, and a server
+that answers with a redirect is refused.
 """
 
 from __future__ import annotations
@@ -49,8 +50,15 @@ def require_loopback(url: str) -> None:
         )
 
 
-# Opener without proxy handlers: local requests never go through environment proxies.
-_DIRECT_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A local server that answers with another address could send page text off this computer."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise LocalEndpointError(f"Refused: the LLM server at '{req.full_url}' answers with a redirect. Give its final address.")
+
+
+# Opener without proxy handlers: local requests never go through environment proxies, and no redirect is followed.
+_DIRECT_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
 
 
 def http_get_json(url: str, timeout: float, headers: Optional[Dict[str, str]] = None) -> dict:

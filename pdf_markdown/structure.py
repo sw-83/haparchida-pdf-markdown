@@ -224,7 +224,7 @@ def analyze(doc: pymupdf.Document, page_types: Sequence[str], plumber_pdf: Any =
             if zone and key:
                 keys.add((zone, key))
                 example.setdefault((zone, key), " ".join(ln.text.split()))
-        for k in keys:
+        for k in sorted(keys):      # a fixed order, so that two runs write the same file
             seen[k] += 1
     need = max(RUNNING_MIN_PAGES, math.ceil(RUNNING_SHARE * len(text_pages)))
     for (zone, key), count in sorted(seen.items(), key=lambda kv: (kv[0][0] != "top", -kv[1])):

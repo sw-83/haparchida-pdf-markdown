@@ -1,17 +1,17 @@
 {
   "schema": "pdf_markdown.document/1",
-  "doc_id": "37ce87d6e140",
+  "doc_id": "fa9cf3752aa5",
   "slug": "sample_project",
   "title": "Example Building",
   "source": {
     "file": "sample_project.pdf",
     "rel_path": "sample_project.pdf",
-    "sha256": "37ce87d6e1400c9f9959e767b064eb7b614d5f1d15debdb289f746ddf80ff5fb",
+    "sha256": "fa9cf3752aa5d38e05c2738f9a6c0a41211c4da582405b63a78231bc307dd98d",
     "pages": 3,
     "created": "2026-01-15"
   },
-  "converter": "pdf_markdown 0.9.1",
-  "updated": "2026-12-05",
+  "converter": "pdf_markdown 0.9.2",
+  "updated": "2026-12-16",
   "note": "sample_project.md",
   "annotations_note": "sample_project_annotations.md",
   "text_sha256": "aa3001c2a5969c93822b0e3022091ce8fc977095a30fd4b3230fef52f08cb70d",

@@ -111,15 +111,16 @@ def _render_reason(render: _Render, shown: pymupdf.Rect, span: Any) -> Optional[
         return "background" if span.get("type") == 0 and _diff(fg, inside_colour) < 0.1 else "covered"
     if span.get("type") != 0:
         return None  # stroked text: the stroke colour is unknown here
-    # Same colour as the background: compare with strips just above and below the text box
+    # Same colour as the background: compare with strips on the four sides of the text box. Most of them must have
+    # the colour of the text: one side can touch a field that happens to have it.
     pad = max(2.0, shown.height * 0.25)
     strips = [render.top(pymupdf.Rect(shown.x0, shown.y0 - pad, shown.x1, shown.y0)),
-              render.top(pymupdf.Rect(shown.x0, shown.y1, shown.x1, shown.y1 + pad))]
+              render.top(pymupdf.Rect(shown.x0, shown.y1, shown.x1, shown.y1 + pad)),
+              render.top(pymupdf.Rect(shown.x0 - pad, shown.y0, shown.x0, shown.y1)),
+              render.top(pymupdf.Rect(shown.x1, shown.y0, shown.x1 + pad, shown.y1))]
     strips = [s for s in strips if s is not None]
-    if not strips:
-        return None
-    ring = max(strips)[1]
-    if _diff(fg, ring) < SAME_COLOUR and _diff(fg, inside_colour) < SAME_COLOUR:
+    alike = sum(_diff(fg, colour) < SAME_COLOUR for _, colour in strips)
+    if alike * 2 > len(strips) and _diff(fg, inside_colour) < SAME_COLOUR:
         return "background"
     return None
 

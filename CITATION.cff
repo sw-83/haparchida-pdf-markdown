@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use PDF to Markdown in your workflow or research tooling, please cite it using the metadata below."
 title: "haparchida-pdf-markdown: Page-Typed PDF-to-Markdown & RAG Converter"
 type: software
-version: "0.9.1"
-date-released: "2026-12-15"
+version: "0.9.2"
+date-released: "2026-12-18"
 license: "AGPL-3.0-only"
 doi: "10.5281/zenodo.24876463"
 identifiers:

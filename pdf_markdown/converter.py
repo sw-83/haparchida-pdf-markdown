@@ -111,8 +111,12 @@ class Target:
 
 
 # -- Discovery -----------------------------------------------------------------
-def discover_targets(inputs: Sequence[str | Path], output_dir: Optional[Path] = None) -> Tuple[List[Target], List[str]]:
-    """Expand files and folders (recursively) into PDF targets. Returns (targets, problems)."""
+def discover_targets(
+    inputs: Sequence[str | Path], output_dir: Optional[Path] = None, inside: Optional[Sequence[Path]] = None,
+) -> Tuple[List[Target], List[str]]:
+    """Expand files and folders (recursively) into PDF targets. Returns (targets, problems).
+
+    `inside`: the only folders a file may lie in, also one reached through a symbolic link (for the MCP server)."""
     targets: List[Target] = []
     problems: List[str] = []
     out_resolved = output_dir.resolve() if output_dir else None
@@ -134,6 +138,9 @@ def discover_targets(inputs: Sequence[str | Path], output_dir: Optional[Path] = 
                 if out_resolved and (sub == out_resolved or out_resolved in sub.parents):
                     continue
                 if sub in seen:
+                    continue
+                if inside is not None and not any(root in sub.resolve().parents for root in inside):
+                    problems.append(f"Left out, a link to a file outside the allowed folders: {sub.relative_to(in_path).as_posix()}")
                     continue
                 seen.add(sub)
                 rel_parent = sub.parent.relative_to(in_path).as_posix()
@@ -162,6 +169,15 @@ def save_cache(output_dir: Path, cache: Dict[str, Any]) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     with open(output_dir / CACHE_NAME, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(cache, indent=2, ensure_ascii=False) + "\n")
+
+
+def _has_hidden_text(record: Path) -> bool:
+    """Up to version 0.9.1 hidden text could stand in a table, and some visible text was taken for hidden: convert again."""
+    try:
+        data = json.loads(record.read_text(encoding="utf-8"))
+        return bool(data["document"]["hidden_text_pages"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return True
 
 
 # -- One document --------------------------------------------------------------
@@ -386,6 +402,26 @@ def _pages_text(pages: List[int]) -> str:
     return ", ".join(parts)
 
 
+def _free_slug(slug: str, file_hash: str, source_id: str, documents: Dict[str, Any], used: Set[str]) -> str:
+    """The folder name for a PDF: never the folder of another PDF, also when only upper and lower case differ.
+
+    `source_id` stands for the path of the PDF. A file keeps the name it got in an earlier run; a newer
+    version of the same file replaces its own output.
+    """
+    numbered = f"{slug}_{file_hash[:6]}"
+    for name, entry in documents.items():
+        same_name = name.casefold() == slug.casefold() or name.casefold().startswith(slug.casefold() + "_")
+        if entry.get("source_id") == source_id and same_name and name.casefold() not in used:
+            return name
+    if slug.casefold() in used:
+        return numbered
+    for name, entry in documents.items():
+        other_file = entry.get("source_id") not in (None, source_id) and entry.get("sha256") != file_hash
+        if name.casefold() == slug.casefold() and other_file:
+            return numbered
+    return slug
+
+
 def convert_pdf(
     target: Target,
     output_dir: Path,
@@ -407,11 +443,13 @@ def convert_pdf(
     options = options or Options()
     pdf_path = target.pdf
     file_hash = sha256_file(pdf_path)
-    doc_slug = sanitize_doc_stem(pdf_path.stem, prefix=target.prefix)
+    source_id = hashlib.sha256(str(pdf_path.resolve()).encode("utf-8")).hexdigest()[:12]
+    doc_slug = _free_slug(
+        sanitize_doc_stem(pdf_path.stem, prefix=target.prefix), file_hash, source_id,
+        (cache or {}).get("documents", {}), used_slugs or set(),
+    )
     if used_slugs is not None:
-        if doc_slug in used_slugs:
-            doc_slug = f"{doc_slug}_{file_hash[:6]}"
-        used_slugs.add(doc_slug)
+        used_slugs.add(doc_slug.casefold())
     target_dir = output_dir / doc_slug
     final_md_path = target_dir / f"{doc_slug}.md"
 
@@ -429,7 +467,12 @@ def convert_pdf(
         early = sidecars.match(sha=file_hash, filename=pdf_path.name, doi=prev.get("doi", "")) if sidecars else None
         same_sidecar = prev.get("sidecar", "") == (early or {}).get("_hash", "")
         if prev.get("sha256") == file_hash and prev_mode in (requested_mode, effective_mode) and same_sidecar:
-            return "cached", final_md_path, f"unchanged since last run ({doc_slug})"
+            older = "source_id" not in prev      # cache of version 0.9.1 or older
+            if not (older and _has_hidden_text(target_dir / f"{doc_slug}.json")):
+                if older:
+                    prev["source_id"] = source_id
+                    save_cache(output_dir, cache)
+                return "cached", final_md_path, f"unchanged since last run ({doc_slug})"
 
     doc = pymupdf.open(str(pdf_path))
     plumber_pdf = None
@@ -719,6 +762,7 @@ def convert_pdf(
             "sidecar": (matched or {}).get("_hash", ""),
             "doi": own_doi,
             "source": target.rel,
+            "source_id": source_id,
             "doc_type": doc_type,
             "pages": total_pages,
             "updated_at": datetime.now().isoformat(timespec="seconds"),
@@ -804,8 +848,10 @@ def convert_many(
     embed_url: Optional[str] = None,
     embed_model: Optional[str] = None,
     related_min: Optional[float] = None,
+    allowed_roots: Optional[Sequence[Path]] = None,
 ) -> Dict[str, int]:
     """Convert every PDF found in `inputs` into `output_dir`. Returns counts per status.
+    `allowed_roots`: the only folders a PDF may lie in, links followed (the MCP server sets it).
     `related` links documents with similar content through a local embedding server (`embed`), from a
     cosine similarity of `related_min` (default 0.80)."""
     if engine not in ENGINES:
@@ -829,7 +875,7 @@ def convert_many(
     out_dir = Path(output_dir).expanduser().resolve()
     set_ocr_lang(ocr_lang)
 
-    targets, problems = discover_targets(inputs, out_dir)
+    targets, problems = discover_targets(inputs, out_dir, inside=allowed_roots)
     for msg in problems:
         print(f"  [!] {msg}")
     stats = {"converted": 0, "cached": 0, "skipped": 0, "failed": 0, "missing_inputs": len(problems)}

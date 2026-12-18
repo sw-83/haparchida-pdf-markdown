@@ -474,7 +474,7 @@ Every note is UTF-8 Markdown with LF line endings and a YAML front-matter block.
 | `llm_rejected_pages` | `integer[]` | Pages where the LLM text failed the check and the plain extraction was kept. |
 | `created` | `string` | PDF creation date (`YYYY-MM-DD`) from the PDF metadata, otherwise the file's modification date. |
 | `updated` | `string` | Date of this conversion. |
-| `converter` | `string` | Tool name and version, e.g. `pdf_markdown 0.9.1`. |
+| `converter` | `string` | Tool name and version, e.g. `pdf_markdown 0.9.2`. |
 | `authors`, `date`, `year`, `doi`, `isbn`, `container`, `publisher`, `keywords`, `subject`, `work_type`, `citekey`, `language`, `url` | various | Bibliographic fields, when a source has them. `work_type` is the kind of work (`article-journal`, `report`, …), because `type` names the note type. |
 | `identifiers` | `string[]` | The document's own identifiers, e.g. `doi:10.1234/example`, `isbn:9783161484100`. |
 | `metadata_sources` | `string[]` | Where each metadata field came from, e.g. `title: sidecar`, `doi: identifiers`. |
@@ -568,13 +568,13 @@ One JSON object per line:
 
 Its converted note is [`examples/sample_output/sample_project/sample_project.md`](../examples/sample_output/sample_project/sample_project.md) (shortened here). The record, the chunks and the folder layer are next to it.
 
-The example was made with PyMuPDF 1.27.2. Other PyMuPDF versions write slightly different PDF bytes, so `source_sha256`, `doc_id` and the `updated` date will differ.
+The example was made with PyMuPDF 2.2. Other PyMuPDF versions write slightly different PDF bytes, so `source_sha256`, `doc_id` and the `updated` date will differ.
 
 ````markdown
 ---
 title: "Example Building"
 type: "pdf_markdown"
-doc_id: "37ce87d6e140"
+doc_id: "fa9cf3752aa5"
 doc_type: "multiple"
 page_types:
   - "table"
@@ -849,6 +849,7 @@ The check is strict on purpose: a harmless change such as `m2` → `m²` also co
 | `> [!WARNING] Low resolution` | 150 to 299 dpi: check the text against the page image, or scan again. |
 | `... is not reachable ... converting without the LLM` | Start the local server and load a model, or check `--llm-url`. |
 | `[error] Refused LLM endpoint ...` | `--llm-url` or `--embed-url` points to another computer. Only `127.0.0.1`, `localhost` or `::1` are allowed. |
+| `Refused: the LLM server ... answers with a redirect` | Redirects are never followed. Give the final address of the local server, for example with `/v1` at the end. |
 | `--llm openai needs --llm-url` | Give the server URL, e.g. `--llm-url http://127.0.0.1:8080/v1`. |
 | `Related links skipped: ...` in the log | The embedding server is not running, has no embedding model, or the model name is wrong. Load an embedding model, or set `--embed-model`. |
 | Nearly every document has `related` links | The bar is too low for this model. Raise `--related-min`, e.g. to 0.85 or 0.9. |

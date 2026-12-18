@@ -1,7 +1,7 @@
 ---
 title: "Example Building"
 type: "pdf_markdown"
-doc_id: "37ce87d6e140"
+doc_id: "fa9cf3752aa5"
 doc_type: "multiple"
 page_types:
   - "table"
@@ -9,7 +9,7 @@ page_types:
   - "vector-drawing"
 source_pdf: "sample_project.pdf"
 source_rel_path: "sample_project.pdf"
-source_sha256: "37ce87d6e1400c9f9959e767b064eb7b614d5f1d15debdb289f746ddf80ff5fb"
+source_sha256: "fa9cf3752aa5d38e05c2738f9a6c0a41211c4da582405b63a78231bc307dd98d"
 pages: 3
 page_breakdown: "table: 1, mixed-diagram: 1, vector-drawing: 1"
 engine: "default"
@@ -19,8 +19,8 @@ not_converted_pages:
   - 3
 annotations: 2
 created: "2026-01-15"
-updated: "2026-12-05"
-converter: "pdf_markdown 0.9.1"
+updated: "2026-12-16"
+converter: "pdf_markdown 0.9.2"
 metadata_sources:
   - "title: pdf info"
 tags:

@@ -140,7 +140,7 @@ def build_server(roots: List[Path]):
         with _captured() as buf:
             stats = convert_many(
                 [str(src)], str(out), llm_backend=llm, llm_url=llm_url, llm_model=llm_model,
-                llm_pages=llm_pages, ocr_lang=ocr_lang, force=force,
+                llm_pages=llm_pages, ocr_lang=ocr_lang, force=force, allowed_roots=allowed,
             )
         return {"stats": stats, "output_dir": str(out), "log": _tail(buf.getvalue())}
 

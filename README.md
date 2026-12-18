@@ -4,7 +4,7 @@ Turns PDF reports, papers, standards, specifications and slides into clean Markd
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24876463.svg)](https://doi.org/10.5281/zenodo.24876463)
 
-> **Status: version 0.9.1 (early release).** Developed with AI assistance. It passes 370 automated tests and a 62-check benchmark on synthetic PDFs, and was tried on 8 published documents (research papers and two slide decks, 90 pages) and a 46-page tagged author manuscript, all on macOS only. Windows and Linux have not been tested yet. Please report any issues.
+> **Status: version 0.9.2 (early release).** Developed with AI assistance. It passes 385 automated tests and a 62-check benchmark on synthetic PDFs, and was tried on 8 published documents (research papers and two slide decks, 90 pages) and a 46-page tagged author manuscript, all on macOS only. Windows and Linux have not been tested yet. Please report any issues.
 
 ---
 
@@ -327,7 +327,7 @@ On Windows, the command is `C:\\path\\to\\haparchida-pdf-markdown\\.venv\\Script
 - **Hidden text and AI tools:** text that a reader cannot see can carry instructions aimed at AI tools ("prompt injection"). The converter keeps such text out of the converted text, the chunks and the LLM input, and shows it apart as inert code with its reason, so a person can check it.
 - **Data neutrality:** the example, the benchmark and the test fixtures are synthetic. Every name and value in them is invented.
 - **Test results:** a recorded run on the 47 product documents of the open Duplex Apartment dataset, with all options and the MCP tools, is in [docs/test-results.md](./docs/test-results.md).
-- **AI-assisted development:** this public version (`0.9.1`) was written with AI coding assistance, based on a privately used earlier tool (see [CHANGELOG.md](CHANGELOG.md)). Before publication it was checked with automated tests, the benchmark, a real-world test on published documents, and audits for privacy, licenses and portability.
+- **AI-assisted development:** this public version (`0.9.2`) was written with AI coding assistance, based on a privately used earlier tool (see [CHANGELOG.md](CHANGELOG.md)). Before publication it was checked with automated tests, the benchmark, a real-world test on published documents, and audits for privacy, licenses and portability.
 
 ---
 
@@ -345,4 +345,4 @@ The converter is built on PyMuPDF, which is available under the AGPL-3.0 or a co
 
 - **Citation:** use GitHub's **Cite this repository** button (based on [`CITATION.cff`](CITATION.cff)). Archived on Zenodo: DOI [10.5281/zenodo.24876463](https://doi.org/10.5281/zenodo.24876463) (all versions; it resolves to the latest).
 - **Security & privacy reporting:** see [`SECURITY.md`](SECURITY.md).
-- **Issues & contributions:** bug reports and pull requests are welcome through GitHub Issues. Test reports from Windows and Linux are especially useful for `0.9.1`. Please never attach confidential PDFs; reproduce the problem with a synthetic PDF instead. Run `python -m unittest discover -s tests` and `python examples/benchmark.py` before opening a pull request.
+- **Issues & contributions:** bug reports and pull requests are welcome through GitHub Issues. Test reports from Windows and Linux are especially useful for `0.9.2`. Please never attach confidential PDFs; reproduce the problem with a synthetic PDF instead. Run `python -m unittest discover -s tests` and `python examples/benchmark.py` before opening a pull request.

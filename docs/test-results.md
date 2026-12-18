@@ -4,6 +4,7 @@ This page records one test run of `haparchida-pdf-markdown` on the product docum
 
 - **Date:** 2026-12-11 and 2026-12-12
 - **Version:** `haparchida-pdf-markdown` 0.9.1 (tested before the release, with the changes listed in [CHANGELOG.md](../CHANGELOG.md))
+- **Repeated:** 2026-12-16 with the release code of 0.9.2; every command ended with the expected exit code. Before that, the 47 documents were converted with 0.9.1 and with 0.9.2 and compared. Seven results differ, each because of a fix listed in the [CHANGELOG](../CHANGELOG.md). The tables below are from the run with 0.9.1.
 - **Environment:** macOS 27.2, Python 3.13.11, PyMuPDF 2.2 (with `pymupdf_layout`, which PyMuPDF 2.2 installs), pdfplumber 0.11.11, Pillow 13.0, pytesseract 0.3.13, Tesseract 5.5.5. EasyOCR was not installed. The LLM and embedding runs used local models served by LM Studio. Times are wall-clock times on one laptop.
 
 ## Dataset

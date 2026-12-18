@@ -3,7 +3,7 @@ title: "Annotations: Example Building"
 type: "pdf_annotations"
 source_pdf: "sample_project.pdf"
 annotation_count: 2
-updated: "2026-12-05"
+updated: "2026-12-16"
 tags:
   - "pdf_markdown/annotations"
 related_notes:

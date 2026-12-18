@@ -34,15 +34,17 @@ from __future__ import annotations
 
 import csv
 import inspect
+import itertools
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import AbstractSet, Any, Dict, List, Optional, Sequence, Set, Tuple
 
 import pymupdf
 
 from .core import actualtext_ignored, cited_line, clean_extracted_text, page_text
 from .coverage import missing_tokens
+from .hidden import char_key
 
 Box = Tuple[float, float, float, float]
 
@@ -164,12 +166,53 @@ def fill_spanned_cells(grid: List[List[Optional[str]]], row_cells: List[List[Opt
     return filled
 
 
-def _turned_lines(page: pymupdf.Page) -> List[Tuple[Box, str, bool]]:
+def _shown_chars(span: Dict[str, Any], hidden: AbstractSet[Any]) -> List[Dict[str, Any]]:
+    return [ch for ch in span.get("chars", []) if char_key(ch["origin"][0], ch["origin"][1], ch["c"]) not in hidden]
+
+
+def visible_words(page: pymupdf.Page, hidden: AbstractSet[Any]) -> List[Tuple[Any, ...]]:
+    """The page's words without hidden characters, in the form of PyMuPDF's "words"."""
+    words: List[Tuple[Any, ...]] = []
+    for b, block in enumerate(page_text(page, "rawdict", flags=pymupdf.TEXTFLAGS_TEXT).get("blocks", [])):
+        for ln, line in enumerate(block.get("lines", [])):
+            count, run = 0, []
+            for ch in [ch for span in line.get("spans", []) for ch in _shown_chars(span, hidden)] + [{"c": " "}]:
+                if not ch["c"].isspace():
+                    run.append(ch)
+                elif run:
+                    boxes = [c["bbox"] for c in run]
+                    words.append((min(x[0] for x in boxes), min(x[1] for x in boxes), max(x[2] for x in boxes), max(x[3] for x in boxes),
+                                  "".join(c["c"] for c in run), b, ln, count))
+                    count, run = count + 1, []
+    return words
+
+
+def _without_hidden(page: pymupdf.Page, plumber_page: Any, hidden: AbstractSet[Any]) -> Any:
+    """The pdfplumber page without the hidden characters. Both libraries read the same origin of a character,
+    but round it differently, so a small distance is allowed."""
+    spots: Dict[str, List[Tuple[float, float]]] = {}
+    for x, y, c in hidden:
+        spots.setdefault(c, []).append((x, y))
+    height = page.rect.height
+
+    def shown(obj: Dict[str, Any]) -> bool:
+        if obj.get("object_type") != "char":
+            return True
+        x, y = obj["matrix"][4], height - obj["matrix"][5]
+        return not any(abs(x - a) < 0.1 and abs(y - b) < 0.1 for c in obj["text"] for a, b in spots.get(c, ()))
+
+    return plumber_page.filter(shown)
+
+
+def _turned_lines(page: pymupdf.Page, hidden: AbstractSet[Any] = frozenset()) -> List[Tuple[Box, str, bool]]:
     """Text lines of the page as (box, text, turned); empty when no line is turned by 90 degrees."""
     lines: List[Tuple[Box, str, bool]] = []
-    for block in page_text(page, "dict", flags=pymupdf.TEXTFLAGS_TEXT).get("blocks", []):
+    for block in page_text(page, "rawdict" if hidden else "dict", flags=pymupdf.TEXTFLAGS_TEXT).get("blocks", []):
         for line in block.get("lines", []):
-            text = "".join(span.get("text", "") for span in line.get("spans", []))
+            if hidden:
+                text = "".join(ch["c"] for span in line.get("spans", []) for ch in _shown_chars(span, hidden))
+            else:
+                text = "".join(span.get("text", "") for span in line.get("spans", []))
             if text.strip():
                 dx, dy = line.get("dir", (1.0, 0.0))
                 lines.append((tuple(line["bbox"]), text, abs(dx) < 0.5 and abs(dy) > 0.5))
@@ -372,17 +415,22 @@ def extract_tables(
     page_num: int,
     plumber_page: Any = None,
     blocks: Optional[List[Tuple[Box, str]]] = None,
+    hidden: AbstractSet[Any] = frozenset(),
 ) -> List[TableResult]:
     """All tables of one page, with filled spans, leftover words and captions.
+
+    `hidden` are characters nobody can see (`hidden.hidden_keys`). They are listed apart and never enter a cell.
 
     `plumber_page` selects pdfplumber (default engine); None uses PyMuPDF.
     `blocks` are the page's text blocks (box, text) used to find captions.
     """
     if plumber_page is not None and not plumber_coordinates_match(page, plumber_page):
         plumber_page = None  # rotated or offset page: use PyMuPDF so the coordinates agree
-    words = page_text(page, "words")  # x0, y0, x1, y1, word, block, line, word_no
+    if hidden and plumber_page is not None:
+        plumber_page = _without_hidden(page, plumber_page, hidden)
+    words = visible_words(page, hidden) if hidden else page_text(page, "words")  # x0, y0, x1, y1, word, block, line, word_no
     raw = _raw_tables(page, plumber_page)
-    turned = _turned_lines(page) if raw else []
+    turned = _turned_lines(page, hidden) if raw else []
     results: List[TableResult] = []
     for idx, (bbox, grid, row_cells) in enumerate(raw, 1):
         in_area = [w for w in words if _center_in(w[:4], bbox, pad=1.0)]
@@ -628,9 +676,11 @@ def find_aligned_tables(
     blocks: Optional[List[Tuple[Box, str]]] = None,
     start_index: int = 1,
     avoid: Sequence[Box] = (),
+    taken: AbstractSet[int] = frozenset(),
 ) -> List[TableResult]:
     """Tables drawn without lines: words lined up in columns (see the module text). Words in
-    `exclude` are left out; a table may not reach over an `avoid` box (a ruled table, a figure)."""
+    `exclude` are left out; a table may not reach over an `avoid` box (a ruled table, a figure).
+    Numbers in `taken` belong to other tables of the page and are passed over."""
     words = [tuple(w[:7]) for w in page_text(page, "words")
              if not _LEADER_RE.match(w[4]) and not any(_center_in(w[:4], ex, pad=1.0) for ex in exclude)]
     lines = _text_lines(words)
@@ -653,7 +703,7 @@ def find_aligned_tables(
         in_area = [w for w in words if _center_in(w[:4], bbox, pad=1.0)]
         results.append(TableResult(
             page=page_num,
-            index=start_index + len(results),
+            index=next(n for n in itertools.count(start_index) if n not in taken and all(n != r.index for r in results)),
             bbox=bbox,
             rows=rows,
             caption=caption,
@@ -682,6 +732,14 @@ def is_repeated_header(row: List[str], head_rows: List[List[str]]) -> bool:
     return True
 
 
+def _header_rows(rows: List[List[str]]) -> List[List[str]]:
+    """The first row, and the rows below it as long as the row above has a heading across several columns."""
+    count = 1
+    while count < min(3, len(rows)) and any(a and _norm(a) == _norm(b) for a, b in zip(rows[count - 1], rows[count - 1][1:])):
+        count += 1
+    return rows[:count]
+
+
 def join_continued_tables(tables_by_page: Dict[int, List[TableResult]], page_heights: Dict[int, float]) -> int:
     """Join tables that continue on the next page into the first part. Returns the number of joins."""
     joins = 0
@@ -702,8 +760,10 @@ def join_continued_tables(tables_by_page: Dict[int, List[TableResult]], page_hei
         if head.side_pages:
             continue  # columns already joined from another page: rows would not line up
         rows = list(first.rows)  # first.rows stays as it is, for the coverage check of its page
-        if rows and is_repeated_header(rows[0], head.rows[:3]):
-            rows = rows[1:]  # repeated header row
+        header = _header_rows(head.rows)
+        for _row in header:
+            if rows and is_repeated_header(rows[0], header):
+                rows = rows[1:]  # repeated header row
         head.rows.extend(rows)
         head.leftovers.extend(first.leftovers)
         head.area_text = f"{head.area_text}\n{first.area_text}"

@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.9.2 (2026-12-18)
+
+Fixes from a review. Three of them close gaps in what `SECURITY.md` promises. Documents with hidden text are converted again in the next run, so that their old output is replaced.
+
+### Security
+- Hidden text (white on white, tiny, covered) inside a ruled table no longer enters the table, its CSV file and the search chunks. It is listed apart, like other hidden text.
+- MCP server: converting a folder no longer follows a symbolic link to a PDF outside the `--root` folders. The file is named in the log.
+- `--llm` and `--related`: a local server that answers with a redirect is refused, so page text cannot be sent on to another computer. This applies to every redirect: if your server redirects to another path on the same computer, give that final address.
+
+### Fixed
+- Visible text is no longer taken for hidden text because a field on one side of it has the same colour, such as large grey digits above a grey row or a white title on a colour gradient. It was missing from the text and listed as hidden.
+- An empty ruled table no longer gives its number to the next table on the page. Before, one of the two tables was lost.
+- Tables over a page break: a data row whose values also stand in the first rows is kept. Only a repeated header is removed, also one of two rows.
+- The list of running headers and footers (`running_text`) in the JSON file has the same order in every run.
+- Two different PDFs never share an output folder. Before, `b/report.pdf` replaced the output of `a/report.pdf` from an earlier run, and on macOS and Windows `plan.pdf` replaced `Plan.pdf`. The second one now gets a number (`report_1a2b3c`) and keeps that name in later runs; a new version of a file still replaces its own output.
+
 ## 0.9.1 (2026-12-15)
 
 Fixes for table search and figure descriptions, and new documentation. Outputs keep the same format.

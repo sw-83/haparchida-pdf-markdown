@@ -177,7 +177,7 @@ def extract_page(ctx: PageContext) -> PageResult:
     if ctx.plumber_pdf is not None and pno < len(ctx.plumber_pdf.pages):
         plumber_page = ctx.plumber_pdf.pages[pno]
     try:
-        tables = extract_tables(page, pno, plumber_page, blocks=caption_blocks)
+        tables = extract_tables(page, pno, plumber_page, blocks=caption_blocks, hidden=keys)
     finally:
         if plumber_page is not None and hasattr(plumber_page, "close"):
             plumber_page.close()  # free pdfplumber's per-page cache
@@ -200,7 +200,7 @@ def extract_page(ctx: PageContext) -> PageResult:
     tables += find_aligned_tables(
         page, pno, exclude=around + list(fields) + [h.bbox for h in result.hidden],
         blocks=[b for b in caption_blocks if b[0] not in {t.caption_bbox for t in tables}],
-        start_index=len(tables) + 1, avoid=around,
+        start_index=len(tables) + 1, avoid=around, taken={t.index for t in tables},
     )
 
     # 3. Captions: each caption block is used once, by the nearest table or figure
